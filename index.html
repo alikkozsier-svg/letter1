@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Petite question 🙂</title>
+  <style>
+    body{
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #fff1f5, #ffe4e6);
+      color:#111827;
+      overflow:hidden;
+    }
+
+    /* Hearts background */
+    .hearts{ position:fixed; inset:0; pointer-events:none; z-index:0; }
+    .heart{
+      position:absolute;
+      width:14px; height:14px;
+      background: rgba(239, 68, 68, 0.28);
+      transform: rotate(45deg);
+      border-radius:3px;
+      animation: floatUp linear infinite;
+      opacity:0;
+    }
+    .heart::before,.heart::after{
+      content:"";
+      position:absolute;
+      width:14px; height:14px;
+      background:inherit;
+      border-radius:50%;
+    }
+    .heart::before{ left:-7px; top:0; }
+    .heart::after { left:0; top:-7px; }
+    @keyframes floatUp{
+      from { transform: translateY(120vh) rotate(45deg); opacity: 0; }
+      15%  { opacity: 1; }
+      to   { transform: translateY(-20vh) rotate(45deg); opacity: 0; }
+    }
+
+    /* Envelope comes up */
+    .wrap{
+      position:relative;
+      width:min(560px, 92vw);
+      z-index:2;
+      transform: translateY(60px);
+      opacity:0;
+      animation: riseIn 900ms ease forwards;
+    }
+    @keyframes riseIn{
+      to { transform: translateY(0); opacity:1; }
+    }
+
+    .envelope{
+      position:relative;
+      width:100%;
+      height:240px;
+      border-radius:18px;
+      background:#fff;
+      box-shadow: 0 16px 44px rgba(0,0,0,.16);
+      border: 1px solid rgba(0,0,0,.06);
+      overflow:hidden;
+      cursor:pointer;
+      user-select:none;
+    }
+
+    .envBottom{
+      position:absolute; inset:0;
+      background: linear-gradient(180deg, #ffffff, #fff3f6);
+    }
+    .envLeft, .envRight{
+      position:absolute;
+      top:0; bottom:0;
+      width:55%;
+      background:#fff7f9;
+    }
+    .envLeft{
+      left:-5%;
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+      border-right: 1px solid rgba(0,0,0,.05);
+    }
+    .envRight{
+      right:-5%;
+      clip-path: polygon(100% 0, 0 50%, 100% 100%);
+      border-left: 1px solid rgba(0,0,0,.05);
+    }
+
+    .flap{
+      position:absolute;
+      inset:0;
+      clip-path: polygon(0 0, 50% 58%, 100% 0);
+      background:#ffe9ef;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 650ms ease;
+      border-bottom: 1px solid rgba(0,0,0,.06);
+      z-index:3;
+    }
+
+    .seal{
+      position:absolute;
+      left:50%;
+      top:58%;
+      transform: translate(-50%,-50%);
+      width:46px; height:46px;
+      border-radius:999px;
+      background:#ef4444;
+      box-shadow: 0 12px 22px rgba(239,68,68,.25);
+      display:grid;
+      place-items:center;
+      color:#fff;
+      font-weight:900;
+      z-index:4;
+    }
+
+    /* Letter pops up */
+    .letter{
+      position:absolute;
+      left:50%;
+      bottom:-180px;
+      transform: translateX(-50%);
+      width: calc(100% - 34px);
+      background: rgba(255,255,255,0.97);
+      border-radius:16px;
+      padding:22px 20px;
+      border: 1px solid rgba(0,0,0,.06);
+      box-shadow: 0 12px 26px rgba(0,0,0,.10);
+      transition: bottom 850ms cubic-bezier(.2,.9,.2,1);
+      z-index:2;
+      cursor:auto;
+    }
+
+    h1{ margin:0 0 10px; font-size:22px; }
+    p{ margin:10px 0; font-size:16px; line-height:1.5; }
+
+    .buttons{
+      margin-top:16px;
+      display:flex;
+      justify-content:center;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    button{
+      border:none;
+      padding:12px 18px;
+      border-radius:14px;
+      font-size:15px;
+      font-weight:700;
+      cursor:pointer;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+      transition: transform .08s ease;
+    }
+    button:active{ transform: scale(.97); }
+    #oui{ background:#ef4444; color:#fff; }
+    #non{ background:#f3f4f6; color:#111827; }
+
+    .ps{
+      margin-top:14px;
+      font-size:13px;
+      opacity:.85;
+    }
+
+    .hint{
+      text-align:center;
+      font-size:13px;
+      opacity:.8;
+      margin-top:12px;
+    }
+
+    /* Open state */
+    .open .flap{ transform: rotateX(180deg); }
+    .open .letter{ bottom:14px; }
+  </style>
+</head>
+<body>
+
+  <div class="hearts" id="hearts"></div>
+
+  <div class="wrap" id="wrap">
+    <div class="envelope" id="envelope">
+      <div class="envBottom"></div>
+      <div class="envLeft"></div>
+      <div class="envRight"></div>
+      <div class="flap"></div>
+      <div class="seal">💌</div>
+
+      <div class="letter" id="letter">
+        <h1 id="title">Saluttt 🙂</h1>
+        <p id="text">
+          Petite question,<br><br>
+          Est-ce que tu voudrais être ma Valentine le 14 février ?
+        </p>
+
+        <div class="buttons" id="buttons">
+          <button id="oui">Oui</button>
+          <button id="non">Non</button>
+        </div>
+
+        <div class="ps" id="ps">
+          PS : je ne verrai pas ta réponse ici, donc stp dis-moi aussi sur Insta 🙂
+        </div>
+      </div>
+    </div>
+
+    <div class="hint" id="hint">Tape sur l’enveloppe pour l’ouvrir ✨</div>
+  </div>
+
+  <script>
+    // Hearts
+    const heartsContainer = document.getElementById("hearts");
+    for (let i = 0; i < 18; i++) {
+      const h = document.createElement("div");
+      h.className = "heart";
+      h.style.left = Math.random() * 100 + "%";
+      h.style.animationDuration = (6 + Math.random() * 7) + "s";
+      h.style.animationDelay = (Math.random() * 6) + "s";
+      heartsContainer.appendChild(h);
+    }
+
+    const wrap = document.getElementById("wrap");
+    const envelope = document.getElementById("envelope");
+    const hint = document.getElementById("hint");
+
+    function openEnvelope(){
+      wrap.classList.add("open");
+      hint.style.display = "none";
+    }
+
+    envelope.addEventListener("click", openEnvelope);
+
+    // Buttons text update
+    const title = document.getElementById("title");
+    const text = document.getElementById("text");
+    const buttons = document.getElementById("buttons");
+
+    document.getElementById("oui").addEventListener("click", (e) => {
+      e.stopPropagation();
+      title.textContent = "Yayyy 😊💋";
+      text.textContent = "À bientôt à BX :))";
+      buttons.style.display = "none";
+    });
+
+    document.getElementById("non").addEventListener("click", (e) => {
+      e.stopPropagation();
+      title.textContent = "Pas de problème 🙂";
+      text.textContent = "Merci d’avoir répondu.";
+      buttons.style.display = "none";
+    });
+  </script>
+</body>
+</html>
